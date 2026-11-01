@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // One-off WordPress audit helpers, not part of the app.
+    "scripts/**",
+    ".content-raw/**",
   ]),
 ]);
 

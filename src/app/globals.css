@@ -1,26 +1,306 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Landscape desktop, where every home page section is exactly one screen. */
+@custom-variant fit {
+  @media (min-width: 64rem) and (min-aspect-ratio: 1/1) {
+    @slot;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Original brand, from the WordPress theme (Flatsome custom CSS) and the logo:
+ * primary indigo #4e51a6, secondary magenta #cc1976 (the Om in the logo),
+ * success moss #7a9c59, header/footer charcoal #22292f, text #383838,
+ * surfaces white on #f1f1f1. The whole site is set in Alegreya, the open
+ * typeface closest to the logo wordmark.
+ */
+@theme {
+  --color-page: #f1f1f1;
+  --color-tile: #ffffff;
+  --color-mist: #f6f6fb;
+  --color-line: #dfdfd7;
+  --color-ink: #22292f;
+  --color-body: #383838;
+  --color-muted: #5f5f66;
+  --color-indigo: #4e51a6;
+  --color-indigo-deep: #3b3e86;
+  --color-indigo-soft: #e9eaf6;
+  --color-om: #cc1976;
+  --color-moss: #7a9c59;
+  --color-moss-deep: #4d6a35;
+
+  --font-display: var(--font-alegreya), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-alegreya), "Iowan Old Style", Georgia, serif;
+
+  /* The whole type scale: six steps plus one quote size. */
+  --text-display: clamp(2.4rem, 1.4rem + 3vw, 4.25rem);
+  --text-display--line-height: 1;
+  --text-h2: clamp(1.75rem, 1.35rem + 1.2vw, 2.5rem);
+  --text-h2--line-height: 1.08;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.35vw, 1.5rem);
+  --text-h3--line-height: 1.18;
+  --text-lede: clamp(1.15rem, 1.08rem + 0.25vw, 1.3rem);
+  --text-lede--line-height: 1.45;
+  --text-quote: clamp(1.15rem, 1.06rem + 0.35vw, 1.4rem);
+  --text-quote--line-height: 1.38;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.42;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.35;
+
+  --radius-tile: 6px;
+  --radius-control: 4px;
+  --ease-breath: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --header-h: 4.25rem;
+  /* The bento seam: the space between tiles, between sections and between
+     elements inside a tile. Never more than 5px. */
+  --seam: 5px;
+  /* Inset from a tile's edge to its text. One token: set it to 5px for the
+     tightest layout. */
+  --pad: 0.875rem;
+  /* One screen below the header and its 1px rule, inside a seam above and below. */
+  --screen: calc(100svh - var(--header-h) - 1px - 2 * var(--seam));
+  color-scheme: light;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    /* Whole pixels, so section edges land exactly under the header as the rem base scales. */
+    --header-h: round(4.75rem, 1px);
+  }
+}
+
+/*
+ * Landscape desktop: sections are one screen each, so the rem base follows the
+ * window height (about 13.5px on a 600px window, 19px at 970px, at most 22px),
+ * held back on narrower windows where lines wrap sooner. Type, controls and
+ * spacing scale together. Media queries keep the browser's default rem, so
+ * these breakpoints don't move.
+ */
+@media (min-width: 64rem) and (min-aspect-ratio: 1/1) {
+  html {
+    font-size: clamp(13.5px, min(max(0.5rem + 0.95vh, 1.95vh), 1.2vw + 2px), 22px);
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 1px);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-page);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-indigo) 22%, transparent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-om);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* A band of tiles. */
+  .bento-section {
+    padding: var(--seam) var(--seam) 0;
+  }
+  .bento {
+    display: grid;
+    gap: var(--seam);
+    max-width: 112rem;
+    margin-inline: auto;
+  }
+  /*
+   * Landscape desktop: each section is exactly one screen with a seam on every
+   * side, and scrolling settles on whole sections so no neighbour shows above
+   * or below. Tiles a row stretches taller than their content centre it, so the
+   * spare height sits evenly above and below instead of as an empty lower half.
+   */
+  @media (min-width: 64rem) and (min-aspect-ratio: 1/1) {
+    .bento-section {
+      padding-bottom: var(--seam);
+      scroll-snap-align: start;
+    }
+    .bento {
+      min-height: var(--screen);
+    }
+    .bento > .tile:not(.tile-flush) {
+      align-content: center;
+    }
+    .bento > .tile.flex-col {
+      justify-content: center;
+    }
+    html:has(.bento-section) {
+      scroll-snap-type: y mandatory;
+    }
+    /* The apply section carries the footer as a tile instead. */
+    html:has(.bento-section) .site-footer {
+      display: none;
+    }
+  }
+
+  .tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-tile);
+    background: var(--color-tile);
+    padding: var(--pad);
+    min-width: 0;
+  }
+  .tile-flush {
+    padding: 0;
+  }
+
+  .link-inline {
+    color: var(--color-indigo);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, var(--color-indigo) 40%, transparent);
+    transition: text-decoration-color 0.2s;
+  }
+  .link-inline:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .tick-list > li {
+    position: relative;
+    padding-left: 0.85em;
+  }
+  .tick-list > li + li {
+    margin-top: 4px;
+  }
+  .tick-list > li::before {
+    content: "";
+    position: absolute;
+    left: 0.05em;
+    top: 0.62em;
+    width: 0.4em;
+    height: 0.4em;
+    border-radius: 999px;
+    background: var(--color-indigo);
+  }
+}
+
+/* First-view image reveal: pure CSS, never depends on JavaScript. */
+@keyframes intro-reveal {
+  from {
+    clip-path: inset(0 0 0 12%);
+    transform: scale(1.04);
+    opacity: 0.5;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@layer components {
+  .intro-reveal {
+    animation: intro-reveal 1.4s var(--ease-breath) both;
+  }
+  .rise-in {
+    animation: rise-in 0.9s var(--ease-breath) both;
+    animation-delay: var(--delay, 0ms);
+  }
+}
+
+/*
+ * Tiles rise in as they enter the viewport, driven by scroll position alone.
+ * Tiles already on screen are past the range, so nothing is hidden on load,
+ * and browsers without scroll-driven animations simply show every tile.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bento [data-reveal] {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+/* Lineage filmstrip: snap to the tile padding and show scroll progress. */
+.lineage {
+  timeline-scope: --lineage;
+}
+.lineage-track {
+  scroll-timeline: --lineage x;
+  scroll-padding-inline: var(--pad);
+}
+.lineage-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .lineage-progress {
+    display: block;
+    animation: lineage-progress linear both;
+    animation-timeline: --lineage;
+  }
+}
+@keyframes lineage-progress {
+  from {
+    transform: scaleX(0.06);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

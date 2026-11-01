@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# content audit output
+/.content-raw
+
+# keep the documented env template
+!.env.example
